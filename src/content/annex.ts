@@ -1,4 +1,9 @@
 export const QUESTIONS: { q: string; a: string }[] = [
+  { q: '¿Pay Mex es fintech, importador o SaaS?', a: 'Es una plataforma comercial y tecnológica modular. Cada actividad se separa por producto y estructura jurídica; no afirmamos que Pay Mex opere directamente todas las actividades reguladas.' },
+  { q: '¿Kiilonova es un chatbot?', a: 'No. Está concebida para interpretar contexto, coordinar herramientas, ejecutar procesos y verificar resultados. Sus capacidades deben demostrarse con pruebas y despliegues.' },
+  { q: '¿Qué significa autoevolutivo?', a: 'Analiza resultados y propone mejoras que pasan por evaluación, pruebas, autorización, versionado y rollback. No es modificación autónoma ilimitada.' },
+  { q: '¿Cómo capturarán 30% del comercio México-China?', a: 'Es una ambición de largo plazo, no un pronóstico. Empezaremos por segmentos, categorías, importadores y canales concretos, midiendo penetración y repetición.' },
+  { q: '¿Qué ocurre si un agente se equivoca?', a: 'Hay validaciones, límites, trazabilidad, rutas de error, revisión humana, permisos y rollback. Las acciones sensibles no deben ejecutarse sin autorización.' },
   { q: '¿Por qué vale USD 100M post-money si el ARR actual no está validado?', a: 'USD 100M es la valuación implícita de proponer USD 5M por 5%. No sale del ARR actual. El equipo debe justificarla con mercado, tecnología, contratos, IP, crecimiento y estructura de la transacción. Puedes ajustar inversión y porcentaje en el simulador.' },
   { q: '¿Los USD 200,000 del contrato a la medida son ARR?', a: 'No. Es un contrato de software personalizado, pagado durante cinco meses. Se muestra como ingreso de proyecto, sujeto a conciliación documental.' },
   { q: '¿Los 52 usuarios prueban PMF?', a: 'No por sí solos. Son una señal inicial reportada por el equipo. Hacen falta cohortes, pagos, retención, repetición, disposición a pagar y concentración.' },
@@ -57,6 +62,10 @@ export const FORMULAS: { group: string; items: { name: string; formula: string; 
     { name: 'ARR', formula: 'MRR × 12', note: 'Solo con ingresos recurrentes. Los contratos únicos no cuentan.' },
     { name: 'Take rate', formula: 'ingreso comercial / GMV', note: 'El GMV es valor transaccionado, no ingreso.' },
     { name: 'Margen bruto', formula: 'ingresos − costos directos', note: 'EBITDA no es caja libre ni utilidad neta.' },
+  ] },
+  { group: 'Escala México-China', items: [
+    { name: 'Volumen facilitado', formula: 'volumen bilateral × porcentaje facilitado', note: 'No es ingreso de Pay Mex.' },
+    { name: 'Ingreso bruto transaccional', formula: 'volumen facilitado × take rate', note: 'No es utilidad, EBITDA ni valuación.' },
   ] },
   { group: 'Rondas', items: [
     { name: 'Valuación ilustrativa', formula: 'ARR × múltiplo elegido (se usa como pre-money)' },

@@ -104,6 +104,7 @@ export interface PmfState {
   recommendPct: number
   multiModulePct: number
   willingToPayPct: number
+  opsPerMonth: number
   goals: Record<string, { target: number; evidence: TrustLevel }>
   answers: Record<string, Answer>
 }
@@ -150,6 +151,27 @@ export interface SeriesAState {
   secondaryPct: number
 }
 
+/** Volumen bilateral en USD; captura y take rate en puntos. */
+export interface MarketState {
+  volume: number
+  capturePct: number
+  takeRatePct: number
+}
+
+/** Métricas que un inversionista pedirá para la Serie A. `null` = sin dato. */
+export interface RoundQuality {
+  nrrPct: number | null
+  concentrationPct: number | null
+}
+
+export type KpiId = 'inversion' | 'arr' | 'arrReal' | 'usuarios' | 'proyecto' | 'cac' | 'payback' | 'ltvCac' | 'pmf' | 'volumen' | 'ingreso' | 'serieA' | 'tramo'
+
+export interface KpiRecord {
+  source: string
+  date: string
+  owner: string
+}
+
 export interface TeamDatum {
   id: string
   label: string
@@ -173,6 +195,9 @@ export interface AppState {
   runway: RunwayMilestone[]
   tranche: TrancheState
   seriesA: SeriesAState
+  market: MarketState
+  quality: RoundQuality
+  kpiLog: Record<KpiId, KpiRecord>
   team: TeamDatum[]
   otherLines: Record<'pagos' | 'importacion' | 'creditos' | 'empenos', number | null>
   moduleStatus: Record<string, Record<Horizon, ModuleStatus>>

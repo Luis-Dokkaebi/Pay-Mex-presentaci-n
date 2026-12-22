@@ -1,19 +1,9 @@
 import { ChartFrame } from '../../components/charts/ChartFrame'
-import { SERIES } from '../../components/charts/scale'
 import { Select, Slider } from '../../components/controls'
 import { EvidenceStatusBadge } from '../../components/EvidenceStatusBadge'
-import type { Cap } from '../../model/capTable'
-import { pct, times, usdShort } from '../../model/format'
+import { times, usdShort } from '../../model/format'
 import { useStore } from '../../state/store'
-
-const HOLDERS: { key: keyof Cap; label: string; color: string }[] = [
-  { key: 'founders', label: 'Fundadores y equipo', color: SERIES.blue },
-  { key: 'initial', label: 'Inversionista inicial', color: SERIES.orange },
-  { key: 'pool', label: 'Pool de opciones', color: SERIES.aqua },
-  { key: 'seriesA', label: 'Nuevos inversionistas Serie A', color: SERIES.yellow },
-  { key: 'others', label: 'Otros accionistas', color: SERIES.magenta },
-]
-const MIN_LABEL_SHARE = 0.09
+import { CapStacks, HOLDERS, holderRows } from './CapStacks'
 
 export function CapTableControls() {
   const { state, derived: d, patch } = useStore()
@@ -55,7 +45,7 @@ export function CapTableCharts() {
     { label: 'Efectivo de secundaria', value: (i: number) => (d.stages[i].cashReceived ? usdShort(d.stages[i].cashReceived) : 'Ninguno') },
     { label: 'MOIC teórico no realizado', value: (i: number) => times(d.stages[i].moic, 2) },
   ]
-  const rows = HOLDERS.map((h) => [h.label, ...d.stages.map((s) => pct(s.cap[h.key], 2))])
+  const rows = holderRows(d.stages)
   return (
     <>
       <ChartFrame
@@ -63,20 +53,7 @@ export function CapTableCharts() {
         legend={HOLDERS.map((h) => ({ label: h.label, color: h.color }))}
         table={{ head: ['Accionista', ...d.stages.map((s) => s.label)], rows }}
       >
-        <ul className="stacks">
-          {d.stages.map((s) => (
-            <li key={s.id}>
-              <span>{s.label}{s.id === 'tramo2' && <small>condicionado</small>}</span>
-              <div className="stack" role="img" aria-label={HOLDERS.map((h) => `${h.label} ${pct(s.cap[h.key])}`).join(', ')}>
-                {HOLDERS.filter((h) => s.cap[h.key] > 0.0005).map((h) => (
-                  <span key={h.key} style={{ width: `${s.cap[h.key] * 100}%`, background: h.color }} title={`${h.label}: ${pct(s.cap[h.key], 2)}`}>
-                    {s.cap[h.key] >= MIN_LABEL_SHARE && pct(s.cap[h.key], 0)}
-                  </span>
-                ))}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <CapStacks stages={d.stages} />
       </ChartFrame>
 
       <h3>Cap table y resultado teórico del inversionista inicial</h3>

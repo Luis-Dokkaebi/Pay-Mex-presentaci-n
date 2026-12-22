@@ -84,3 +84,28 @@ export function rankChannels(results: ChannelResult[]) {
     concentrationShare: concentrated && total > 0 ? concentrated.customers / total : null,
   }
 }
+
+export interface ChannelComparison {
+  id: 'cac' | 'conversion' | 'cycle' | 'arpa' | 'retention' | 'margin' | 'payback'
+  a: Maybe
+  b: Maybe
+  better: 'a' | 'b' | null
+}
+
+/** Compara dos canales métrica por métrica. No recomienda escalar ni apagar: solo dice cuál sale mejor en cada una. */
+export function compareChannels(a: ChannelResult, b: ChannelResult): ChannelComparison[] {
+  const row = (id: ChannelComparison['id'], read: (r: ChannelResult) => Maybe, lowerWins = false): ChannelComparison => {
+    const [x, y] = [read(a), read(b)]
+    if (x === null || y === null || x === y) return { id, a: x, b: y, better: null }
+    return { id, a: x, b: y, better: x < y === lowerWins ? 'a' : 'b' }
+  }
+  return [
+    row('cac', (r) => r.cac, true),
+    row('conversion', (r) => (r.input.leads > 0 ? r.customers / r.input.leads : null)),
+    row('cycle', (r) => r.input.cycleDays, true),
+    row('arpa', (r) => r.input.arpa * 12),
+    row('retention', (r) => r.retention6m),
+    row('margin', (r) => pct(r.input.marginPct)),
+    row('payback', (r) => r.payback, true),
+  ]
+}

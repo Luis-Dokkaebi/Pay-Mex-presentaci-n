@@ -15,13 +15,15 @@ interface Props {
   format: (v: number) => string
   target?: { value: number; label: string }
   height?: number
+  /** Mes que representa el primer valor: 0 cuando la serie arranca en el alta. */
+  firstMonth?: number
   label: string
 }
 
 const PAD = { top: 14, right: 78, bottom: 26, left: 66 }
 const LABEL_GAP = 15
 
-export function LineChart({ series, format, target, height = 240, label }: Props) {
+export function LineChart({ series, format, target, height = 240, firstMonth = 1, label }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
   const count = series[0].values.length
@@ -66,8 +68,8 @@ export function LineChart({ series, format, target, height = 240, label }: Props
             <text className="tick" x={PAD.left - 8} y={y(t) + 4} textAnchor="end">{format(t)}</text>
           </g>
         ))}
-        {[1, 12, 24, 36].filter((m) => m <= count).map((m) => (
-          <text key={m} className="tick" x={x(m - 1)} y={height - 6} textAnchor="middle">{m === 1 ? 'Mes 1' : m}</text>
+        {[firstMonth, 12, 24, 36].filter((m) => m - firstMonth < count).map((m) => (
+          <text key={m} className="tick" x={x(m - firstMonth)} y={height - 6} textAnchor="middle">{m === firstMonth ? `Mes ${m}` : m}</text>
         ))}
         {target && (
           <g>
@@ -91,7 +93,7 @@ export function LineChart({ series, format, target, height = 240, label }: Props
       </svg>
       {hover !== null && (
         <div className="tip" style={{ left: Math.min(width - 190, Math.max(0, x(hover) + 12)), top: 8 }}>
-          <strong>Mes {hover + 1}</strong>
+          <strong>Mes {hover + firstMonth}</strong>
           {series.map((s) => (
             <span key={s.id}><i style={{ background: s.color }} />{s.label}<b>{format(s.values[hover])}</b></span>
           ))}
