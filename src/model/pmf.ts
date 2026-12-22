@@ -50,3 +50,17 @@ export function cohortMatrix(pmf: PmfState, churnPct: number, size = 8): (number
     }),
   )
 }
+
+export type PmfEvidence = 'insuficiente' | 'validacion' | 'senales' | 'validado'
+const SIGNALS_FROM = 3
+
+/** Solo cuentan metas documentadas. Una métrica aislada nunca basta para declarar PMF. */
+export function pmfEvidenceLevel(score: { evidenced: number; total: number }, clientsConfirm: boolean): PmfEvidence {
+  if (score.evidenced === 0) return 'insuficiente'
+  if (score.evidenced < SIGNALS_FROM) return 'validacion'
+  return score.evidenced === score.total && clientsConfirm ? 'validado' : 'senales'
+}
+
+/** Fracción de clientes activos por mes desde el alta; el primer valor es el mes de alta. */
+export const retentionCurve = (pmf: PmfState, churnPct: number, size: number): number[] =>
+  Array.from({ length: size }, (_, age) => (age === 0 ? 1 : retentionAt(age, pmf.firstMonthRetentionPct / 100, churnPct / 100)))

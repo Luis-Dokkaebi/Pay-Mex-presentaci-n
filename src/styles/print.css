@@ -1,0 +1,10 @@
+/* Al imprimir la diapositiva 5 solo sale el resumen; las demás se imprimen como en pantalla. */
+@media print {
+  html:has(.slide-5), html:has(.slide-5) body { background: #fff; color: #111; }
+  html:has(.slide-5) .topbar, .detail, .pitch > :not(.print-only) { display: none !important; }
+  .slide-5 { padding: 0; min-height: 0; }
+  .print-only { display: grid; gap: 14px; font-size: 9.5pt; }
+  .print-only table { font-size: 9pt; }
+  .print-only th, .print-only td { color: #111; border-color: #bbb; padding: 4px 10px 4px 0; }
+  .print-only td:last-child { white-space: nowrap; }
+}

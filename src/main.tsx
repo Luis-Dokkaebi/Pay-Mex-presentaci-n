@@ -5,6 +5,8 @@ import './styles/base.css'
 import './styles/components.css'
 import './styles/slides.css'
 import './styles/investor.css'
+import './styles/pitch.css'
+import './styles/print.css'
 import { PresentationShell } from './components/PresentationShell'
 import { StoreProvider } from './state/store'
 

@@ -1,10 +1,11 @@
-import { useState, type ComponentType } from 'react'
+import { useRef, useState, type ComponentType } from 'react'
 import type { SlideProps } from '../components/PresentationShell'
 import { Segmented } from '../components/controls'
 import { EvidenceStatusBadge } from '../components/EvidenceStatusBadge'
 import { options, SCENARIOS } from '../content/labels'
 import { buildScenarioCsv } from '../model/csv'
 import { useStore } from '../state/store'
+import { PitchBlock } from './pitch/PitchBlock'
 import { ArrCharts, ArrControls } from './investor/ARRProjectionPanel'
 import { CacCharts, CacControls } from './investor/CACPanel'
 import { CapitalCharts, CapitalControls } from './investor/CapitalAllocationPanel'
@@ -33,7 +34,12 @@ export function Slide05InvestorSimulator({ openAnnex }: SlideProps) {
   const { state, derived, update, reset, canSave } = useStore()
   const [panel, setPanel] = useState<PanelId>('capital')
   const [comparing, setComparing] = useState(false)
+  const detail = useRef<HTMLElement>(null)
   const { Controls, Charts } = PANELS[panel]
+  const openDetail = (id: PanelId) => {
+    setPanel(id)
+    detail.current?.scrollIntoView({ block: 'start' })
+  }
 
   const download = () => {
     const date = new Date().toISOString().slice(0, 10)
@@ -49,38 +55,42 @@ export function Slide05InvestorSimulator({ openAnnex }: SlideProps) {
 
   return (
     <>
-      <div className="sim-head">
-        <div>
-          <h1>Si invertimos capital, ¿qué hitos podemos financiar y qué podría valer Pay Mex en Serie A?</h1>
-          <p className="lead">Modelo editable. Los resultados son escenarios, no promesas de retorno.</p>
+      <PitchBlock openAnnex={openAnnex} onDetail={openDetail} />
+
+      <section className="detail" ref={detail} aria-labelledby="detalle-titulo">
+        <div className="sim-head">
+          <div>
+            <h2 id="detalle-titulo">Si invertimos capital, ¿qué hitos podemos financiar y qué podría valer Pay Mex en Serie A?</h2>
+            <p className="lead">Modelo editable. Los resultados son escenarios, no promesas de retorno.</p>
+          </div>
+          <div className="sim-actions">
+            <EvidenceStatusBadge kind="simulacion" label="Simulado" />
+            <Segmented label="Escenario" value={state.scenarioId} options={options(SCENARIOS)} onChange={(scenarioId) => update((s) => ({ ...s, scenarioId }))} />
+            <button type="button" className="btn" onClick={() => setComparing(true)}>Comparar escenarios</button>
+            <button type="button" className="btn" onClick={download}>Descargar escenario</button>
+            <button type="button" className="btn" onClick={() => openAnnex('metodologia')}>Ver metodología</button>
+            <button type="button" className="btn" onClick={reset}>Restablecer supuestos</button>
+          </div>
         </div>
-        <div className="sim-actions">
-          <EvidenceStatusBadge kind="simulacion" label="Simulado" />
-          <Segmented label="Escenario" value={state.scenarioId} options={options(SCENARIOS)} onChange={(scenarioId) => update((s) => ({ ...s, scenarioId }))} />
-          <button type="button" className="btn" onClick={() => setComparing(true)}>Comparar escenarios</button>
-          <button type="button" className="btn" onClick={download}>Descargar escenario</button>
-          <button type="button" className="btn" onClick={() => openAnnex('metodologia')}>Ver metodología</button>
-          <button type="button" className="btn" onClick={reset}>Restablecer supuestos</button>
+
+        <div className="sim-tabs" role="tablist" aria-label="Bloques del simulador">
+          {(Object.keys(PANELS) as PanelId[]).map((id) => (
+            <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls="sim-panel" aria-selected={id === panel} onClick={() => setPanel(id)}>{PANELS[id].label}</button>
+          ))}
         </div>
-      </div>
 
-      <div className="sim-tabs" role="tablist" aria-label="Bloques del simulador">
-        {(Object.keys(PANELS) as PanelId[]).map((id) => (
-          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls="sim-panel" aria-selected={id === panel} onClick={() => setPanel(id)}>{PANELS[id].label}</button>
-        ))}
-      </div>
+        <div className="sim-grid" id="sim-panel" role="tabpanel" aria-labelledby={`tab-${panel}`}>
+          <section className="sim-controls" aria-label="Controles y supuestos"><Controls /></section>
+          <section className="sim-charts" aria-label="Gráficas"><Charts /></section>
+          <ReadingPanel open={panel} onOpen={setPanel} />
+        </div>
 
-      <div className="sim-grid" id="sim-panel" role="tabpanel" aria-labelledby={`tab-${panel}`}>
-        <section className="sim-controls" aria-label="Controles y supuestos"><Controls /></section>
-        <section className="sim-charts" aria-label="Gráficas"><Charts /></section>
-        <ReadingPanel open={panel} onOpen={setPanel} />
-      </div>
-
-      {!canSave && <p className="note">Este navegador no permite guardar cambios. Descarga el escenario antes de cerrar.</p>}
-      <p className="closing">
-        La pregunta no es cuánto puede valer Pay Mex en una diapositiva. Es qué evidencia producimos con el capital, qué riesgos
-        eliminamos y qué ingreso repetible demostramos antes de la siguiente ronda.
-      </p>
+        {!canSave && <p className="note">Este navegador no permite guardar cambios. Descarga el escenario antes de cerrar.</p>}
+        <p className="closing">
+          La pregunta no es cuánto puede valer Pay Mex en una diapositiva. Es qué evidencia producimos con el capital, qué riesgos
+          eliminamos y qué ingreso repetible demostramos antes de la siguiente ronda.
+        </p>
+      </section>
       {comparing && <CompareScenarios onClose={() => setComparing(false)} />}
     </>
   )

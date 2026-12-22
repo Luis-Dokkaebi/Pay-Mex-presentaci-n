@@ -1,7 +1,8 @@
 import type { AppState } from './types'
 import { createDefaultState } from './defaults'
 
-const STORAGE_KEY = 'paymex-presentacion-v1'
+const STORAGE_KEY = 'paymex-presentacion-v2'
+const PREVIOUS_KEY = 'paymex-presentacion-v1'
 const MAX_TEXT = 300
 
 type Json = unknown
@@ -30,12 +31,19 @@ export function mergeSafe<T>(fallback: T, saved: Json): T {
 
 const isValidNumber = (value: Json) => typeof value === 'number' && Number.isFinite(value) && value >= 0
 
+/** La versión 1 repartía el capital en siete rubros: se conserva todo lo editado salvo ese reparto. */
+function migratePrevious(defaults: AppState): AppState {
+  const raw = window.localStorage.getItem(PREVIOUS_KEY)
+  if (!raw) return defaults
+  const merged = mergeSafe(defaults, JSON.parse(raw))
+  return { ...merged, capital: { ...merged.capital, allocation: defaults.capital.allocation } }
+}
+
 export function loadState(): AppState {
   const defaults = createDefaultState()
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return defaults
-    const merged = mergeSafe(defaults, JSON.parse(raw))
+    const merged = raw ? mergeSafe(defaults, JSON.parse(raw)) : migratePrevious(defaults)
     return merged.scenarios[merged.scenarioId] ? merged : { ...merged, scenarioId: defaults.scenarioId }
   } catch {
     // Almacenamiento bloqueado o JSON inválido: la presentación arranca con los valores de fábrica.

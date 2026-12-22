@@ -13,7 +13,7 @@ const baseline = withState((s) => s)
 describe('uso de capital', () => {
   test('la distribución sugerida suma 100% y normalizar corrige una inválida', () => {
     expect(baseline.allocationValid).toBe(true)
-    expect(baseline.budget).toBe(1_000_000)
+    expect(baseline.budget).toBe(1_250_000)
     expect(isAllocationValid([50, 60])).toBe(false)
     expect(isAllocationValid(normalizeAllocation([33, 33, 60, 7]))).toBe(true)
     expect(isAllocationValid(normalizeAllocation([0, 0, 0]))).toBe(true)
@@ -110,7 +110,7 @@ describe('persistencia', () => {
     const merged = mergeSafe(d, { capital: { investment: 'x', stakePct: 7, allocation: 'no' }, scenarioId: 5, team: [{ value: 60 }, null] })
     expect(merged.capital.investment).toBe(5_000_000)
     expect(merged.capital.stakePct).toBe(7)
-    expect(merged.capital.allocation).toHaveLength(7)
+    expect(merged.capital.allocation).toHaveLength(6)
     expect(merged.scenarioId).toBe('base')
     expect(merged.team[0].value).toBe(60)
     expect(mergeSafe({ a: null, b: true }, { a: -3, b: 'x' })).toEqual({ a: null, b: true })

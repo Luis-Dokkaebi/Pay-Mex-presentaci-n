@@ -4,7 +4,7 @@ import { createDefaultState } from './defaults'
 import { loadState, saveState } from './persist'
 import type { AppState, ScenarioAssumptions } from './types'
 
-type ObjectSlice = 'capital' | 'pmf' | 'tranche' | 'seriesA' | 'thresholds' | 'otherLines'
+type ObjectSlice = 'capital' | 'pmf' | 'tranche' | 'seriesA' | 'thresholds' | 'otherLines' | 'market' | 'quality' | 'kpiLog'
 type ListSlice = 'channels' | 'runway' | 'team'
 
 interface Store {

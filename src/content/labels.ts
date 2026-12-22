@@ -19,7 +19,7 @@ export const TRUST: Record<TrustLevel, string> = {
   pendiente: 'Pendiente',
 }
 
-export const SCENARIOS: Record<ScenarioId, string> = { conservador: 'Conservador', base: 'Base', acelerado: 'Acelerado' }
+export const SCENARIOS: Record<ScenarioId, string> = { conservador: 'Conservador', base: 'Base', acelerado: 'Agresivo' }
 
 export const MILESTONE_STATUS: Record<MilestoneStatus, string> = {
   'no-iniciado': 'No iniciado',

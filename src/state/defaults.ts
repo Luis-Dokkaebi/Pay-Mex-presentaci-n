@@ -1,5 +1,5 @@
 import type {
-  AllocationItem, AppState, ChannelInput, EvidenceItem, Horizon, ModuleStatus, RunwayMilestone,
+  AllocationItem, AppState, ChannelInput, EvidenceItem, Horizon, KpiId, KpiRecord, ModuleStatus, RunwayMilestone,
   ScenarioAssumptions, TeamDatum,
 } from './types'
 
@@ -29,13 +29,12 @@ const BASE: ScenarioAssumptions = {
 }
 
 const allocation: AllocationItem[] = [
-  { id: 'producto', name: 'Producto, ingeniería y Kiilonova', pct: 30, milestone: 'Arquitectura auditable', result: 'Informe técnico independiente', owner: UNASSIGNED, dueMonth: 12, risk: 'Alcance mayor al equipo' },
-  { id: 'crecimiento', name: 'Crecimiento y adquisición de clientes', pct: 20, milestone: 'Uno o dos canales repetibles', result: 'CAC medido por canal', owner: UNASSIGNED, dueMonth: 15, risk: 'CAC mayor al esperado' },
-  { id: 'operaciones', name: 'Operaciones, integraciones y suministro', pct: 15, milestone: 'Integraciones estables', result: 'Operaciones completas con trazabilidad', owner: UNASSIGNED, dueMonth: 12, risk: 'Proveedor, calidad o aduana' },
-  { id: 'cumplimiento', name: 'Cumplimiento, auditoría y legal', pct: 10, milestone: 'Estructura regulatoria definida', result: 'Dictamen por módulo financiero', owner: UNASSIGNED, dueMonth: 9, risk: 'Plazos de autorización' },
-  { id: 'trabajo', name: 'Capital de trabajo operativo', pct: 10, milestone: 'Ciclo de caja medido', result: 'Conciliación mensual sin diferencias', owner: UNASSIGNED, dueMonth: 6, risk: 'Uso como fondeo de cartera' },
-  { id: 'talento', name: 'Talento clave y administración', pct: 10, milestone: 'Puestos críticos cubiertos', result: 'Controles y reporte mensual', owner: UNASSIGNED, dueMonth: 6, risk: 'Dependencia de fundadores' },
-  { id: 'contingencia', name: 'Contingencia', pct: 5, milestone: 'Reserva intacta al mes 12', result: 'Uso aprobado por el consejo', owner: UNASSIGNED, dueMonth: 24, risk: 'Consumo sin autorización' },
+  { id: 'producto', name: 'Kiilonova, ingeniería, seguridad y producto', pct: 30, milestone: 'Arquitectura auditable', result: 'Informe técnico independiente', owner: UNASSIGNED, dueMonth: 12, risk: 'Alcance mayor al equipo' },
+  { id: 'crecimiento', name: 'Adquisición, ventas y alianzas', pct: 25, milestone: 'Uno o dos canales repetibles', result: 'CAC medido por canal', owner: UNASSIGNED, dueMonth: 15, risk: 'CAC mayor al esperado' },
+  { id: 'operaciones', name: 'Integraciones, operaciones y logística', pct: 15, milestone: 'Integraciones estables', result: 'Operaciones completas con trazabilidad', owner: UNASSIGNED, dueMonth: 12, risk: 'Proveedor, calidad o aduana' },
+  { id: 'cumplimiento', name: 'Legal, cumplimiento, auditoría e IP', pct: 10, milestone: 'Estructura regulatoria definida', result: 'Dictamen por módulo financiero', owner: UNASSIGNED, dueMonth: 9, risk: 'Plazos de autorización' },
+  { id: 'talento', name: 'Equipo y operaciones', pct: 10, milestone: 'Puestos críticos cubiertos', result: 'Controles y reporte mensual', owner: UNASSIGNED, dueMonth: 6, risk: 'Dependencia de fundadores' },
+  { id: 'trabajo', name: 'Capital de trabajo y contingencia', pct: 10, milestone: 'Ciclo de caja medido', result: 'Reserva usada solo con aprobación del consejo', owner: UNASSIGNED, dueMonth: 6, risk: 'Uso como fondeo de cartera' },
 ]
 
 const channel = (c: Omit<ChannelInput, 'active'>): ChannelInput => ({ ...c, active: true })
@@ -110,6 +109,15 @@ const team: TeamDatum[] = [
   missing('negociacion', 'Contratos en negociación'),
 ]
 
+const MODEL = 'Modelo de esta presentación'
+const TEAM = 'Reporte del equipo, sin documento'
+const log = (source: string, date = MODEL_DATE): KpiRecord => ({ source, date, owner: UNASSIGNED })
+const kpiLog: Record<KpiId, KpiRecord> = {
+  inversion: log('Oferta propuesta'), arr: log(MODEL), arrReal: log('Falta conciliación bancaria', ''), usuarios: log(TEAM), proyecto: log(TEAM),
+  cac: log(MODEL), payback: log(MODEL), ltvCac: log(MODEL), pmf: log('Metas internas'), volumen: log('Banxico, citado por El CEO y Expansión', '2026-02-10'),
+  ingreso: log(MODEL), serieA: log(MODEL), tramo: log('Lista de condiciones'),
+}
+
 const status = (hoy: ModuleStatus, doce: ModuleStatus, vision: ModuleStatus): Record<Horizon, ModuleStatus> => ({
   hoy, doce, vision,
 })
@@ -130,7 +138,7 @@ export function createDefaultState(): AppState {
     thresholds: { minLtvCac: 3, maxPayback: 12, maxCycleDays: 90, minRetentionPct: 70 },
     pmf: {
       stage: 'evaluacion', firstMonthRetentionPct: 90, cohortGainPp: 0.5, repeatPct: 46, pilotPct: 22,
-      recommendPct: 35, multiModulePct: 18, willingToPayPct: 30,
+      recommendPct: 35, multiModulePct: 18, willingToPayPct: 30, opsPerMonth: 1.5,
       goals: {
         retention: { target: 70, evidence: 'simulacion' },
         repeat: { target: 50, evidence: 'simulacion' },
@@ -146,6 +154,10 @@ export function createDefaultState(): AppState {
       method: 'multiplo', arrSource: 'modelo', exitMonth: 36, manualArr: 2_490_000, multiple: 8, raise: 5_000_000,
       stakePct: 20, poolIncreasePct: 0, participation: 'diluye', secondaryPct: 20,
     },
+    // Importaciones y exportaciones de mercancías 2025, con datos de Banxico citados en prensa.
+    market: { volume: 143_500_000_000, capturePct: 0.1, takeRatePct: 1 },
+    quality: { nrrPct: null, concentrationPct: null },
+    kpiLog,
     team,
     otherLines: { pagos: null, importacion: null, creditos: null, empenos: null },
     moduleStatus: {

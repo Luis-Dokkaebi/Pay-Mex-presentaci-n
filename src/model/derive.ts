@@ -9,7 +9,8 @@ import {
   type Maybe,
 } from './finance'
 import { isMilestoneValidated } from './milestones'
-import { pmfGoals, pmfScore } from './pmf'
+import { facilitatedVolume, transactionIncome } from './market'
+import { pmfEvidenceLevel, pmfGoals, pmfScore } from './pmf'
 import { projectScenario } from './projection'
 import type { AppState, ScenarioId } from '../state/types'
 
@@ -87,7 +88,7 @@ function capJourney(s: AppState, terms: RoundTerms | null, firstPost: Maybe) {
 
 /** Único punto donde se combinan supuestos y fórmulas; todos los paneles leen de aquí. */
 export function derive(s: AppState) {
-  const { capital, seriesA } = s
+  const { capital, seriesA, market } = s
   const active = s.scenarios[s.scenarioId]
   const stake = capital.stakePct / 100
   const post = postMoney(capital.investment, stake)
@@ -132,6 +133,9 @@ export function derive(s: AppState) {
     ranking: rankChannels(activeChannels),
     goals,
     pmf: pmfScore(goals),
+    pmfEvidence: pmfEvidenceLevel(pmfScore(goals), Object.values(s.pmf.answers).every((a) => a === 'si')),
+    facilitated: facilitatedVolume(market.volume, market.capturePct),
+    transactionIncome: transactionIncome(market.volume, market.capturePct, market.takeRatePct),
     exitArr,
     terms,
     conditionsMet: s.tranche.conditions.filter(isMilestoneValidated).length,

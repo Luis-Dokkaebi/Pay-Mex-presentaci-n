@@ -79,7 +79,7 @@ const specs = [
     await tab(page, 'CAC y LTV')
     const { after } = await changes(page, [['Payback', () => kpi(page, 'Payback')], ['Clientes financiables', () => text(page, '.sim-charts .figures')]], () => set(page, 'CAC objetivo', 900))
     assert(after[0] === '7.69 meses', `Payback esperado 7.69 meses, obtenido ${after[0]}`)
-    assert(after[1].includes('1,111'), 'Con USD 1M y CAC de 900 deben ser 1,111 clientes')
+    assert(after[1].includes('1,388'), 'Con USD 1.25M y CAC de 900 deben ser 1,388 clientes')
   }],
   ['Cambiar gasto por canal actualiza su CAC', async (page) => {
     await tab(page, 'Canales')
@@ -126,6 +126,65 @@ const specs = [
     const figures = await text(page, '.sim-charts .figures')
     for (const value of ['US$95M', 'US$100M', '5%']) assert(figures.includes(value), `Falta ${value}`)
   }],
+  ['La propuesta va arriba y el simulador anterior debajo', async (page) => {
+    await goTo(page, 5)
+    const top = async (selector) => (await page.locator(selector).boundingBox()).y
+    assert((await top('.pitch')) < (await top('.detail')), 'El orden no es el pedido')
+    assert((await text(page, '.pitch h1')).replaceAll('\u00a0', ' ').startsWith('USD 5 millones para demostrar escala'), 'Falta el título')
+    assert((await page.locator('.pitch').getByRole('tab').count()) === 7 && (await page.locator('.detail').getByRole('tab').count()) === 8, 'Faltan pestañas')
+  }],
+  ['La propuesta y el simulador comparten las mismas cifras', async (page) => {
+    await goTo(page, 5)
+    await set(page, 'Capital del primer tramo', 6)
+    assert((await text(page, '.sim-charts .figures')).includes('US$120M'), 'El simulador no recibió el cambio')
+    await page.getByLabel('Parte para Equipo y operaciones', { exact: true }).fill('25')
+    assert((await text(page, '.pitch .sum')).includes('sobran 15 puntos'), 'Falta la alerta de 100%')
+    await page.getByRole('button', { name: 'Repartir a 100%', exact: true }).click()
+    assert((await text(page, '.pitch .sum')) === 'Suma 100%', 'No repartió a 100%')
+  }],
+  ['Los ejemplos de Serie A dan 12.5M, 40M y 100M', async (page) => {
+    await tab(page, 'Segundo tramo y Serie A')
+    for (const [name, value] of [['US$2.5M × 5 = US$12.5M', 'US$12.5M'], ['US$5M × 8 = US$40M', 'US$40M'], ['US$10M × 10 = US$100M', 'US$100M']]) {
+      await page.getByRole('button', { name, exact: true }).click()
+      assert((await text(page, '.pitch .result b')) === value, `${name}: ${await text(page, '.pitch .result b')}`)
+    }
+    const field = (label) => page.getByLabel(label, { exact: true })
+    await field('Pre-money solicitada').fill('50')
+    assert((await field('Múltiplo elegido').inputValue()) === '5', 'La pre-money no ajustó el múltiplo')
+    await changes(page, [['Dilución', () => text(page, '.pitch .summary')]], () => set(page, 'Pre-money del segundo tramo', 50))
+  }],
+  ['La escala México-China separa volumen, ingreso y utilidad', async (page) => {
+    await tab(page, 'Escala México-China')
+    await changes(page, [['Embudo', () => text(page, '.funnel')]], () => page.getByRole('button', { name: /^Captura 30% y take rate 1%/ }).click())
+    const funnel = await text(page, '.funnel')
+    for (const part of ['US$43,050M', 'US$431M', 'no ingreso', 'no es utilidad']) assert(funnel.includes(part), `Falta ${part}`)
+    await page.getByLabel('Take rate del corredor', { exact: true }).fill('2')
+    assert((await text(page, '.funnel')).includes('US$861M'), 'El take rate no recalcula')
+  }],
+  ['El pedido de Kiilonova escala a una persona solo si hay discrepancia', async (page) => {
+    await tab(page, 'Motor Kiilonova')
+    assert((await page.locator('.engine-steps li').count()) === 12, 'Deben ser doce pasos')
+    await page.locator('.engine-steps button', { hasText: 'intervención de una persona' }).click()
+    assert((await text(page, '.layer-detail')).startsWith('Gobernanza'), 'La capa activa no corresponde')
+    await page.getByRole('button', { name: 'La cantidad coincide', exact: true }).click()
+    assert((await page.locator('.engine-steps li').count()) === 10, 'Sin discrepancia no hay desvío')
+  }],
+  ['Los siete módulos, los canales y las evidencias responden', async (page) => {
+    await tab(page, 'Operaciones')
+    for (const name of ['Financial', 'Créditos', 'Empeños', 'Metals', 'Safe', 'Solution', 'Trade']) {
+      await page.locator('.ops-list button', { hasText: name }).first().click()
+      assert((await text(page, '.ops-detail h3')).includes(name), `${name} no abrió`)
+    }
+    await tab(page, 'Clientes y ARR')
+    await changes(page, [['Comparación', () => text(page, '.duel')]], () => page.getByLabel('Segundo canal', { exact: true }).selectOption('erp'))
+    await page.getByRole('button', { name: 'Abrir cohortes y evidencia', exact: true }).click()
+    assert((await page.locator('#tab-pmf').getAttribute('aria-selected')) === 'true', 'No abrió el detalle de PMF')
+    await tab(page, 'Evidencia')
+    assert((await page.locator('.kpi-log li').count()) === 13, 'Faltan KPI')
+    await page.locator('.kpi-log summary').first().click()
+    await page.getByLabel('Responsable de Post-money implícita', { exact: true }).fill('Finanzas')
+    assert((await text(page, '.kpi-source')).includes('Finanzas'), 'No guardó responsable')
+  }],
   ['Los datos reportados siguen etiquetados como reportados', async (page) => {
     await goTo(page, 5)
     await set(page, 'Inversión inicial', 7)
@@ -138,7 +197,7 @@ const specs = [
   }],
   ['Los escenarios siguen etiquetados como simulados', async (page) => {
     await goTo(page, 5)
-    for (const name of ['Conservador', 'Acelerado', 'Base']) {
+    for (const name of ['Conservador', 'Agresivo', 'Base']) {
       await page.getByRole('button', { name, exact: true }).click()
       assert(await page.locator('.slide-5 .badge', { hasText: 'Simulado' }).first().isVisible(), `${name} sin etiqueta`)
     }
@@ -207,11 +266,13 @@ const buttons = SLIDES.map((slide) => [`Todos los botones actúan en la diaposit
   await goTo(page, slide)
   const names = await page.locator(`main ${idle}:visible`).evaluateAll((list) => list.map((b) => b.getAttribute('aria-label') ?? b.innerText))
   const dead = []
+  // Imprimir abre el diálogo del navegador: se sustituye por una marca visible para la prueba.
+  await page.addInitScript(() => { window.print = () => document.body.append('impreso') })
   for (let i = 0; i < names.length; i += 1) {
     await page.evaluate(() => localStorage.clear())
     await page.goto('about:blank')
     await goTo(page, slide)
-    if (names[i] === 'Restablecer supuestos') await set(page, 'Inversión inicial', 7)
+    if (names[i].startsWith('Restablecer')) await set(page, 'Inversión inicial', 7)
     let downloaded = false
     page.once('download', () => { downloaded = true })
     const before = await snapshot(page)
